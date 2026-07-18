@@ -1,21 +1,79 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../widgets/placeholder_screen.dart';
+import '../../features/auth/domain/auth_provider.dart';
+import '../../features/auth/domain/auth_state.dart';
+import '../../features/auth/domain/user_model.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
 
-/// Router racine de l'application.
-///
-/// Phase 0 : une unique route de démarrage pour valider que le projet
-/// tourne de bout en bout. Les routes /login, /owner/home, /tenant/home
-/// et les guards d'authentification arrivent en Phase 1.
-final appRouter = GoRouter(
-  initialLocation: '/',
-  routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const PlaceholderScreen(
-        title: 'Gestion Locative',
-        message: 'Phase 0 — Setup terminé.\nAuthentification en Phase 1.',
+const _publicPaths = {'/login', '/register', '/forgot-password'};
+
+/// Notifie go_router à chaque changement de [authControllerProvider] pour
+/// que `redirect` soit ré-évalué (sinon go_router ne se met à jour qu'à
+/// la prochaine navigation).
+class _AuthRefreshNotifier extends ChangeNotifier {
+  _AuthRefreshNotifier(Ref ref) {
+    ref.listen(authControllerProvider, (previous, next) {
+      if (previous?.status != next.status) notifyListeners();
+    });
+  }
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = _AuthRefreshNotifier(ref);
+
+  return GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      final authState = ref.read(authControllerProvider);
+      final path = state.matchedLocation;
+
+      if (authState.status == AuthStatus.unknown) {
+        return path == '/splash' ? null : '/splash';
+      }
+
+      final isAuthenticated = authState.isAuthenticated;
+
+      if (!isAuthenticated) {
+        return _publicPaths.contains(path) ? null : '/login';
+      }
+
+      if (path == '/splash' || _publicPaths.contains(path)) {
+        return authState.user!.role == UserRole.owner
+            ? '/owner/home'
+            : '/tenant/home';
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
       ),
-    ),
-  ],
-);
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/owner/home',
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: '/tenant/home',
+        builder: (context, state) => const HomeScreen(),
+      ),
+    ],
+  );
+});

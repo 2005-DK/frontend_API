@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../auth/domain/auth_provider.dart';
+import '../../../auth/domain/user_model.dart';
+
+/// Accueil provisoire par rôle. Sera remplacé par le vrai tableau de
+/// bord (Phase 11) ; pour l'instant valide juste que la session
+/// propriétaire/locataire fonctionne de bout en bout.
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authControllerProvider).user;
+    final roleLabel = user?.role == UserRole.owner
+        ? 'Propriétaire'
+        : 'Locataire';
+
+    return Scaffold(
+      appBar: AppBar(title: Text('Accueil — $roleLabel')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user?.name ?? '',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      user?.email ?? '',
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                    Text(
+                      user?.phone ?? '',
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      user?.isEmailVerified == true
+                          ? 'Email vérifié'
+                          : 'Email non vérifié',
+                      style: TextStyle(
+                        color: user?.isEmailVerified == true
+                            ? AppColors.success
+                            : AppColors.warning,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Les modules Biens, Contrats, Paiements... arrivent aux phases suivantes.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+              const Spacer(),
+              AppButton(
+                label: 'Se déconnecter',
+                variant: AppButtonVariant.outline,
+                onPressed: () =>
+                    ref.read(authControllerProvider.notifier).logout(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

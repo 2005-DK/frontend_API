@@ -8,16 +8,18 @@ void main() {
   runApp(const ProviderScope(child: GestionLocativeApp()));
 }
 
-class GestionLocativeApp extends StatelessWidget {
+class GestionLocativeApp extends ConsumerWidget {
   const GestionLocativeApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
     return MaterialApp.router(
       title: 'Gestion Locative',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      routerConfig: appRouter,
+      routerConfig: router,
     );
   }
 }
