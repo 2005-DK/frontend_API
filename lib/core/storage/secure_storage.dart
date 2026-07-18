@@ -12,11 +12,13 @@ class SecureStorage {
   static const _tokenKey = 'auth_token';
   static const _roleKey = 'auth_role';
 
-  Future<void> saveToken(String token) => _storage.write(key: _tokenKey, value: token);
+  Future<void> saveToken(String token) =>
+      _storage.write(key: _tokenKey, value: token);
 
   Future<String?> readToken() => _storage.read(key: _tokenKey);
 
-  Future<void> saveRole(String role) => _storage.write(key: _roleKey, value: role);
+  Future<void> saveRole(String role) =>
+      _storage.write(key: _roleKey, value: role);
 
   Future<String?> readRole() => _storage.read(key: _roleKey);
 

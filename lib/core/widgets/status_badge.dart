@@ -12,11 +12,11 @@ class StatusBadge extends StatelessWidget {
   final StatusTone tone;
 
   Color get _color => switch (tone) {
-        StatusTone.success => AppColors.success,
-        StatusTone.warning => AppColors.warning,
-        StatusTone.error => AppColors.error,
-        StatusTone.neutral => AppColors.textSecondary,
-      };
+    StatusTone.success => AppColors.success,
+    StatusTone.warning => AppColors.warning,
+    StatusTone.error => AppColors.error,
+    StatusTone.neutral => AppColors.textSecondary,
+  };
 
   @override
   Widget build(BuildContext context) {
