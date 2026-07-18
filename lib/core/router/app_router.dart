@@ -11,6 +11,10 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/leases/presentation/screens/lease_contract_screen.dart';
+import '../../features/leases/presentation/screens/lease_detail_screen.dart';
+import '../../features/leases/presentation/screens/lease_form_screen.dart';
+import '../../features/leases/presentation/screens/lease_list_screen.dart';
 import '../../features/properties/presentation/screens/property_detail_screen.dart';
 import '../../features/properties/presentation/screens/property_form_screen.dart';
 import '../../features/properties/presentation/screens/property_list_screen.dart';
@@ -101,6 +105,29 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => PropertyFormScreen(
           propertyId: int.parse(state.pathParameters['id']!),
         ),
+      ),
+      GoRoute(
+        path: '/leases',
+        builder: (context, state) => const LeaseListScreen(),
+      ),
+      GoRoute(
+        path: '/leases/create',
+        builder: (context, state) => const LeaseFormScreen(),
+      ),
+      GoRoute(
+        path: '/leases/:id',
+        builder: (context, state) =>
+            LeaseDetailScreen(leaseId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/leases/:id/edit',
+        builder: (context, state) =>
+            LeaseFormScreen(leaseId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/leases/:id/contract',
+        builder: (context, state) =>
+            LeaseContractScreen(pdfUrl: state.extra! as String),
       ),
     ],
   );
