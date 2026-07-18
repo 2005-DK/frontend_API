@@ -11,6 +11,9 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/properties/presentation/screens/property_detail_screen.dart';
+import '../../features/properties/presentation/screens/property_form_screen.dart';
+import '../../features/properties/presentation/screens/property_list_screen.dart';
 
 const _publicPaths = {'/login', '/register', '/forgot-password'};
 
@@ -78,6 +81,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/properties',
+        builder: (context, state) => const PropertyListScreen(),
+      ),
+      GoRoute(
+        path: '/properties/create',
+        builder: (context, state) => const PropertyFormScreen(),
+      ),
+      GoRoute(
+        path: '/properties/:id',
+        builder: (context, state) => PropertyDetailScreen(
+          propertyId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/properties/:id/edit',
+        builder: (context, state) => PropertyFormScreen(
+          propertyId: int.parse(state.pathParameters['id']!),
+        ),
       ),
     ],
   );

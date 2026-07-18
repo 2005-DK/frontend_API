@@ -75,8 +75,15 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 24),
+              if (user?.role == UserRole.owner) ...[
+                AppButton(
+                  label: 'Mes biens',
+                  onPressed: () => context.push('/properties'),
+                ),
+                const SizedBox(height: 24),
+              ],
               const Text(
-                'Les modules Biens, Contrats, Paiements... arrivent aux phases suivantes.',
+                'Les modules Contrats, Paiements... arrivent aux phases suivantes.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSecondary),
               ),
