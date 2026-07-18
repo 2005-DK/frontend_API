@@ -11,6 +11,36 @@ enum UserRole {
   }
 }
 
+class UserProfile {
+  const UserProfile({
+    this.avatarUrl,
+    this.address,
+    this.city,
+    this.idCardNumber,
+    this.dateOfBirth,
+  });
+
+  factory UserProfile.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const UserProfile();
+
+    return UserProfile(
+      avatarUrl: json['avatar_url'] as String?,
+      address: json['address'] as String?,
+      city: json['city'] as String?,
+      idCardNumber: json['id_card_number'] as String?,
+      dateOfBirth: json['date_of_birth'] != null
+          ? DateTime.tryParse(json['date_of_birth'] as String)
+          : null,
+    );
+  }
+
+  final String? avatarUrl;
+  final String? address;
+  final String? city;
+  final String? idCardNumber;
+  final DateTime? dateOfBirth;
+}
+
 class User {
   const User({
     required this.id,
@@ -19,6 +49,7 @@ class User {
     required this.phone,
     required this.role,
     this.emailVerifiedAt,
+    this.profile = const UserProfile(),
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -31,6 +62,7 @@ class User {
       emailVerifiedAt: json['email_verified_at'] != null
           ? DateTime.tryParse(json['email_verified_at'] as String)
           : null,
+      profile: UserProfile.fromJson(json['profile'] as Map<String, dynamic>?),
     );
   }
 
@@ -40,6 +72,7 @@ class User {
   final String phone;
   final UserRole role;
   final DateTime? emailVerifiedAt;
+  final UserProfile profile;
 
   bool get isEmailVerified => emailVerifiedAt != null;
 }

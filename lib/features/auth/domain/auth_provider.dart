@@ -73,4 +73,10 @@ class AuthController extends Notifier<AuthState> {
     await _repository.logout();
     state = const AuthState.unauthenticated();
   }
+
+  /// Remplace l'utilisateur en session par une version à jour (ex. après
+  /// modification du profil), sans reproduire un login complet.
+  void updateUser(User user) {
+    state = AuthState.authenticated(user);
+  }
 }

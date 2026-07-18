@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -21,7 +22,16 @@ class HomeScreen extends ConsumerWidget {
         : 'Locataire';
 
     return Scaffold(
-      appBar: AppBar(title: Text('Accueil — $roleLabel')),
+      appBar: AppBar(
+        title: Text('Accueil — $roleLabel'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: 'Mon profil',
+            onPressed: () => context.push('/profile'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -29,6 +39,7 @@ class HomeScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AppCard(
+                onTap: () => context.push('/profile'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
