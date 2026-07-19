@@ -14,6 +14,9 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/leases/presentation/screens/lease_detail_screen.dart';
 import '../../features/leases/presentation/screens/lease_form_screen.dart';
 import '../../features/leases/presentation/screens/lease_list_screen.dart';
+import '../../features/maintenance/presentation/screens/maintenance_create_screen.dart';
+import '../../features/maintenance/presentation/screens/maintenance_detail_screen.dart';
+import '../../features/maintenance/presentation/screens/maintenance_list_screen.dart';
 import '../../features/payments/presentation/screens/payment_initiate_screen.dart';
 import '../../features/payments/presentation/screens/payment_list_screen.dart';
 import '../../features/properties/presentation/screens/property_detail_screen.dart';
@@ -150,6 +153,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/receipts/:id/view',
         builder: (context, state) =>
             PdfViewerScreen(title: 'Quittance', pdfUrl: state.extra! as String),
+      ),
+      GoRoute(
+        path: '/maintenance',
+        builder: (context, state) => const MaintenanceListScreen(),
+      ),
+      GoRoute(
+        path: '/maintenance/create',
+        builder: (context, state) => const MaintenanceCreateScreen(),
+      ),
+      GoRoute(
+        path: '/maintenance/:id',
+        builder: (context, state) => MaintenanceDetailScreen(
+          requestId: int.parse(state.pathParameters['id']!),
+        ),
       ),
     ],
   );
