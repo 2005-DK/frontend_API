@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../auth/domain/auth_provider.dart';
 import '../../../auth/domain/user_model.dart';
+import '../../../notifications/domain/notification_provider.dart';
 
 /// Accueil provisoire par rôle. Sera remplacé par le vrai tableau de
 /// bord (Phase 11) ; pour l'instant valide juste que la session
@@ -20,11 +21,45 @@ class HomeScreen extends ConsumerWidget {
     final roleLabel = user?.role == UserRole.owner
         ? 'Propriétaire'
         : 'Locataire';
+    final unreadCount = ref.watch(unreadNotificationsCountProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text('Accueil — $roleLabel'),
         actions: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.notifications_outlined),
+                tooltip: 'Notifications',
+                onPressed: () => context.push('/notifications'),
+              ),
+              if (unreadCount > 0)
+                Positioned(
+                  top: 10,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.accent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '$unreadCount',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.person_outline),
             tooltip: 'Mon profil',
@@ -113,7 +148,7 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 24),
               const Text(
-                'Les modules Notifications, Tableau de bord... arrivent aux phases suivantes.',
+                'Le tableau de bord arrive à la prochaine phase.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSecondary),
               ),

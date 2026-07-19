@@ -20,6 +20,7 @@ import '../../features/maintenance/presentation/screens/maintenance_list_screen.
 import '../../features/messaging/presentation/screens/conversations_list_screen.dart';
 import '../../features/messaging/presentation/screens/message_thread_screen.dart';
 import '../../features/messaging/presentation/screens/new_conversation_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/payments/presentation/screens/payment_initiate_screen.dart';
 import '../../features/payments/presentation/screens/payment_list_screen.dart';
 import '../../features/properties/presentation/screens/property_detail_screen.dart';
@@ -185,6 +186,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           otherUserId: int.parse(state.pathParameters['userId']!),
           otherUserName: state.extra! as String,
         ),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
       ),
     ],
   );
