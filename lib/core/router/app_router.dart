@@ -9,7 +9,8 @@ import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
-import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/dashboard/presentation/screens/owner_dashboard_screen.dart';
+import '../../features/dashboard/presentation/screens/tenant_dashboard_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/leases/presentation/screens/lease_detail_screen.dart';
 import '../../features/leases/presentation/screens/lease_form_screen.dart';
@@ -86,11 +87,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/owner/home',
-        builder: (context, state) => const HomeScreen(),
+        builder: (context, state) => const OwnerDashboardScreen(),
       ),
       GoRoute(
         path: '/tenant/home',
-        builder: (context, state) => const HomeScreen(),
+        builder: (context, state) => const TenantDashboardScreen(),
       ),
       GoRoute(
         path: '/profile',
