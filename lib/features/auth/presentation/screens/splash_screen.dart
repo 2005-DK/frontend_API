@@ -24,25 +24,47 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: AppColors.primary,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.home_work_rounded, size: 72, color: AppColors.accent),
-            SizedBox(height: 16),
-            Text(
-              'Gestion Locative',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-              ),
+    final isCompact = MediaQuery.of(context).size.width < 600;
+
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.primary, AppColors.primaryLight],
+          ),
+        ),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(isCompact ? 32 : 64),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Marque seule (transparente) — la version avec badge/texte
+                // "Logo_Complet" est prévue pour un fond clair, pas pour ce
+                // dégradé navy (voir docs branding).
+                Image.asset(
+                  'assets/branding/Logo_Marque_Seule_Android_Foreground.png',
+                  width: 96,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Gestion Locative',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 32),
+                const CircularProgressIndicator(color: AppColors.accent),
+              ],
             ),
-            SizedBox(height: 24),
-            CircularProgressIndicator(color: AppColors.accent),
-          ],
+          ),
         ),
       ),
     );

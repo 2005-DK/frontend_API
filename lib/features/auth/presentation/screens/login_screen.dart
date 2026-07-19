@@ -6,6 +6,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/branded_header.dart';
 import '../../domain/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -64,12 +65,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 32),
-                const Icon(
-                  Icons.home_work_rounded,
-                  size: 56,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(height: 16),
+                const Center(child: BrandedHeader()),
+                const SizedBox(height: 24),
                 const Text(
                   'Connexion',
                   textAlign: TextAlign.center,

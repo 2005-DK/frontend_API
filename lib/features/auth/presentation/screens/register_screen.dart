@@ -5,6 +5,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/branded_header.dart';
 import '../../domain/auth_provider.dart';
 import '../../domain/user_model.dart';
 
@@ -75,6 +76,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const Center(child: BrandedHeader(compactHeight: 56)),
+                const SizedBox(height: 24),
                 if (_errorMessage != null) ...[
                   Container(
                     padding: const EdgeInsets.all(12),
