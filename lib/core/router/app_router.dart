@@ -17,6 +17,9 @@ import '../../features/leases/presentation/screens/lease_list_screen.dart';
 import '../../features/maintenance/presentation/screens/maintenance_create_screen.dart';
 import '../../features/maintenance/presentation/screens/maintenance_detail_screen.dart';
 import '../../features/maintenance/presentation/screens/maintenance_list_screen.dart';
+import '../../features/messaging/presentation/screens/conversations_list_screen.dart';
+import '../../features/messaging/presentation/screens/message_thread_screen.dart';
+import '../../features/messaging/presentation/screens/new_conversation_screen.dart';
 import '../../features/payments/presentation/screens/payment_initiate_screen.dart';
 import '../../features/payments/presentation/screens/payment_list_screen.dart';
 import '../../features/properties/presentation/screens/property_detail_screen.dart';
@@ -166,6 +169,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/maintenance/:id',
         builder: (context, state) => MaintenanceDetailScreen(
           requestId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/messages',
+        builder: (context, state) => const ConversationsListScreen(),
+      ),
+      GoRoute(
+        path: '/messages/new',
+        builder: (context, state) => const NewConversationScreen(),
+      ),
+      GoRoute(
+        path: '/messages/:userId',
+        builder: (context, state) => MessageThreadScreen(
+          otherUserId: int.parse(state.pathParameters['userId']!),
+          otherUserName: state.extra! as String,
         ),
       ),
     ],
