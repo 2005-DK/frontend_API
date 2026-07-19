@@ -93,6 +93,12 @@ class HomeScreen extends ConsumerWidget {
                 variant: AppButtonVariant.outline,
                 onPressed: () => context.push('/payments'),
               ),
+              const SizedBox(height: 12),
+              AppButton(
+                label: 'Mes quittances',
+                variant: AppButtonVariant.outline,
+                onPressed: () => context.push('/receipts'),
+              ),
               const SizedBox(height: 24),
               const Text(
                 'Les modules Maintenance, Messagerie... arrivent aux phases suivantes.',

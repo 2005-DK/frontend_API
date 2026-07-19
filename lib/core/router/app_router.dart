@@ -11,7 +11,6 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
-import '../../features/leases/presentation/screens/lease_contract_screen.dart';
 import '../../features/leases/presentation/screens/lease_detail_screen.dart';
 import '../../features/leases/presentation/screens/lease_form_screen.dart';
 import '../../features/leases/presentation/screens/lease_list_screen.dart';
@@ -20,6 +19,8 @@ import '../../features/payments/presentation/screens/payment_list_screen.dart';
 import '../../features/properties/presentation/screens/property_detail_screen.dart';
 import '../../features/properties/presentation/screens/property_form_screen.dart';
 import '../../features/properties/presentation/screens/property_list_screen.dart';
+import '../../features/receipts/presentation/screens/receipt_list_screen.dart';
+import '../widgets/pdf_viewer_screen.dart';
 
 const _publicPaths = {'/login', '/register', '/forgot-password'};
 
@@ -128,8 +129,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/leases/:id/contract',
-        builder: (context, state) =>
-            LeaseContractScreen(pdfUrl: state.extra! as String),
+        builder: (context, state) => PdfViewerScreen(
+          title: 'Contrat de location',
+          pdfUrl: state.extra! as String,
+        ),
       ),
       GoRoute(
         path: '/payments',
@@ -138,6 +141,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/payments/initiate',
         builder: (context, state) => const PaymentInitiateScreen(),
+      ),
+      GoRoute(
+        path: '/receipts',
+        builder: (context, state) => const ReceiptListScreen(),
+      ),
+      GoRoute(
+        path: '/receipts/:id/view',
+        builder: (context, state) =>
+            PdfViewerScreen(title: 'Quittance', pdfUrl: state.extra! as String),
       ),
     ],
   );

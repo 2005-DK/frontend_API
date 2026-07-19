@@ -5,13 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
-import '../../../../core/network/dio_client.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../network/dio_client.dart';
+import '../theme/app_colors.dart';
 
-/// Visualiseur du contrat PDF d'un bail, à partir de son URL publique.
-class LeaseContractScreen extends StatelessWidget {
-  const LeaseContractScreen({super.key, required this.pdfUrl});
+/// Visualiseur PDF générique à partir d'une URL publique (contrat de
+/// bail, quittance de paiement...).
+class PdfViewerScreen extends StatelessWidget {
+  const PdfViewerScreen({super.key, required this.title, required this.pdfUrl});
 
+  final String title;
   final String pdfUrl;
 
   Future<Uint8List> _loadBytes(PdfPageFormat format) async {
@@ -25,7 +27,7 @@ class LeaseContractScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Contrat de location')),
+      appBar: AppBar(title: Text(title)),
       backgroundColor: AppColors.background,
       body: PdfPreview(
         build: _loadBytes,
