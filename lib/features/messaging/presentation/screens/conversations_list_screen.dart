@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_scaffold.dart';
 import '../../domain/message_model.dart';
 import '../../domain/message_provider.dart';
 
@@ -40,7 +41,8 @@ class _ConversationsListScreenState
   Widget build(BuildContext context) {
     final conversationsAsync = ref.watch(conversationsProvider);
 
-    return Scaffold(
+    return AppScaffold(
+      currentRoute: '/messages',
       appBar: AppBar(title: const Text('Messages')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/messages/new'),

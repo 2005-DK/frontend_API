@@ -7,6 +7,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../auth/domain/auth_provider.dart';
 import '../../../auth/domain/user_model.dart';
@@ -22,7 +23,8 @@ class PaymentListScreen extends ConsumerWidget {
     final isOwner =
         ref.watch(authControllerProvider).user?.role == UserRole.owner;
 
-    return Scaffold(
+    return AppScaffold(
+      currentRoute: '/payments',
       appBar: AppBar(title: const Text('Mes paiements')),
       floatingActionButton: !isOwner
           ? FloatingActionButton.extended(

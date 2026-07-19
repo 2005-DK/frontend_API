@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../auth/domain/auth_provider.dart';
 import '../../../maintenance/domain/maintenance_model.dart';
@@ -16,11 +17,11 @@ import '../widgets/kpi_card.dart';
 import '../widgets/quick_links.dart';
 import '../widgets/revenue_chart.dart';
 
+// Biens/Baux/Paiements/Messages sont déjà dans la barre de navigation ;
+// ces accès rapides couvrent le reste (pas assez de place pour 6+ onglets).
 const _ownerQuickLinks = [
-  QuickLink(icon: Icons.villa_outlined, label: 'Biens', route: '/properties'),
-  QuickLink(icon: Icons.description_outlined, label: 'Baux', route: '/leases'),
+  QuickLink(icon: Icons.build_outlined, label: 'Maintenance', route: '/maintenance'),
   QuickLink(icon: Icons.receipt_long_outlined, label: 'Quittances', route: '/receipts'),
-  QuickLink(icon: Icons.chat_bubble_outline, label: 'Messages', route: '/messages'),
 ];
 
 final _currency = NumberFormat.currency(
@@ -40,10 +41,11 @@ class OwnerDashboardScreen extends ConsumerWidget {
     final unreadCount = ref.watch(unreadNotificationsCountProvider);
     final firstName = (user?.name ?? '').split(' ').first;
 
-    return Scaffold(
+    return AppScaffold(
+      currentRoute: '/owner/home',
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text('Bonjour, $firstName 👋'),
+        title: Text('Bonjour, $firstName'),
         actions: [
           Stack(
             alignment: Alignment.center,

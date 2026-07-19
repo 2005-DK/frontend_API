@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../auth/domain/auth_provider.dart';
 import '../../../leases/domain/lease_model.dart';
@@ -16,11 +17,10 @@ import '../../domain/dashboard_model.dart';
 import '../../domain/dashboard_provider.dart';
 import '../widgets/quick_links.dart';
 
+// Mon bail/Paiements/Maintenance/Messages sont déjà dans la barre de
+// navigation ; les quittances n'ont pas d'onglet dédié.
 const _tenantQuickLinks = [
-  QuickLink(icon: Icons.description_outlined, label: 'Mon bail', route: '/leases'),
-  QuickLink(icon: Icons.payments_outlined, label: 'Paiements', route: '/payments'),
   QuickLink(icon: Icons.receipt_long_outlined, label: 'Quittances', route: '/receipts'),
-  QuickLink(icon: Icons.chat_bubble_outline, label: 'Messages', route: '/messages'),
 ];
 
 final _currency = NumberFormat.currency(
@@ -39,10 +39,11 @@ class TenantDashboardScreen extends ConsumerWidget {
     final unreadCount = ref.watch(unreadNotificationsCountProvider);
     final firstName = (user?.name ?? '').split(' ').first;
 
-    return Scaffold(
+    return AppScaffold(
+      currentRoute: '/tenant/home',
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text('Bonjour, $firstName 👋'),
+        title: Text('Bonjour, $firstName'),
         actions: [
           Stack(
             alignment: Alignment.center,

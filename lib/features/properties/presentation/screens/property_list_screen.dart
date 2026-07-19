@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../domain/property_model.dart';
 import '../../domain/property_provider.dart';
@@ -17,7 +18,8 @@ class PropertyListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final propertiesAsync = ref.watch(myPropertiesProvider);
 
-    return Scaffold(
+    return AppScaffold(
+      currentRoute: '/properties',
       appBar: AppBar(title: const Text('Mes biens')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push('/properties/create'),
