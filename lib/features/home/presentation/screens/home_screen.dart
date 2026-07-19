@@ -87,9 +87,15 @@ class HomeScreen extends ConsumerWidget {
                 variant: AppButtonVariant.outline,
                 onPressed: () => context.push('/leases'),
               ),
+              const SizedBox(height: 12),
+              AppButton(
+                label: 'Mes paiements',
+                variant: AppButtonVariant.outline,
+                onPressed: () => context.push('/payments'),
+              ),
               const SizedBox(height: 24),
               const Text(
-                'Les modules Paiements, Maintenance... arrivent aux phases suivantes.',
+                'Les modules Maintenance, Messagerie... arrivent aux phases suivantes.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSecondary),
               ),

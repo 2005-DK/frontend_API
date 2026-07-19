@@ -15,6 +15,8 @@ import '../../features/leases/presentation/screens/lease_contract_screen.dart';
 import '../../features/leases/presentation/screens/lease_detail_screen.dart';
 import '../../features/leases/presentation/screens/lease_form_screen.dart';
 import '../../features/leases/presentation/screens/lease_list_screen.dart';
+import '../../features/payments/presentation/screens/payment_initiate_screen.dart';
+import '../../features/payments/presentation/screens/payment_list_screen.dart';
 import '../../features/properties/presentation/screens/property_detail_screen.dart';
 import '../../features/properties/presentation/screens/property_form_screen.dart';
 import '../../features/properties/presentation/screens/property_list_screen.dart';
@@ -128,6 +130,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/leases/:id/contract',
         builder: (context, state) =>
             LeaseContractScreen(pdfUrl: state.extra! as String),
+      ),
+      GoRoute(
+        path: '/payments',
+        builder: (context, state) => const PaymentListScreen(),
+      ),
+      GoRoute(
+        path: '/payments/initiate',
+        builder: (context, state) => const PaymentInitiateScreen(),
       ),
     ],
   );
