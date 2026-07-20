@@ -123,7 +123,7 @@ Typographie : Inter via `google_fonts`. Composants standardisés déjà créés 
 
 | Module | Écrans |
 |---|---|
-| Authentification | Splash, Connexion, Inscription, Mot de passe oublié |
+| Authentification | Splash, Connexion, Inscription, Mot de passe oublié, Finalise ton inscription (post-Google) |
 | Accueil | Dashboard Propriétaire, Dashboard Locataire |
 | Biens | Liste, Détail, Ajouter/Modifier, Galerie photos |
 | Contrats | Liste, Détail, Créer, Visualiseur PDF |
@@ -206,3 +206,4 @@ Un module qui ne remplit pas ces critères n'est **pas** considéré comme termi
 - **JDK** → doit être Temurin 21, pas 25 (incompatibilité Gradle 8.14). Vérifier avec `java -version`.
 - **Device de test** → toujours cibler `89DY05ZAZ` explicitement si plusieurs devices/émulateurs sont connectés.
 - **API_BASE_URL** → `10.0.2.2` ne fonctionne que depuis l'émulateur Android ; pour le device physique `89DY05ZAZ`, relancer avec `--dart-define=API_BASE_URL=http://<IP_LOCALE_PC>:8000/api/v1`.
+- **Google Sign-In** → nécessite un projet Firebase/Google Cloud (inexistant au 20/07/2026). Avant de pouvoir tester réellement le bouton "Continuer avec Google" sur l'appareil : créer le projet, récupérer le SHA-1 de la clé de signature (`cd android && ./gradlew signingReport`, clé **debug** pour le développement, **release** avant toute publication), l'enregistrer dans la console Firebase, et renseigner `GOOGLE_CLIENT_ID` dans le `.env` backend. Le code (UI, provider, backend) fonctionne indépendamment de cette étape et est testé.
