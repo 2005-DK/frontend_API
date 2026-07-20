@@ -12,11 +12,38 @@ import '../../../auth/domain/user_model.dart';
 import '../../domain/maintenance_model.dart';
 import '../../domain/maintenance_provider.dart';
 
-class MaintenanceListScreen extends ConsumerWidget {
+enum _StatusFilter { all, newRequest, inProgress, resolved }
+
+extension on _StatusFilter {
+  String get label => switch (this) {
+    _StatusFilter.all => 'Toutes',
+    _StatusFilter.newRequest => 'Nouvelles',
+    _StatusFilter.inProgress => 'En cours',
+    _StatusFilter.resolved => 'Résolues',
+  };
+
+  bool matches(MaintenanceStatus status) => switch (this) {
+    _StatusFilter.all => true,
+    _StatusFilter.newRequest => status == MaintenanceStatus.newRequest,
+    _StatusFilter.inProgress => status == MaintenanceStatus.inProgress,
+    _StatusFilter.resolved => status == MaintenanceStatus.resolved,
+  };
+}
+
+class MaintenanceListScreen extends ConsumerStatefulWidget {
   const MaintenanceListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MaintenanceListScreen> createState() =>
+      _MaintenanceListScreenState();
+}
+
+class _MaintenanceListScreenState
+    extends ConsumerState<MaintenanceListScreen> {
+  _StatusFilter _filter = _StatusFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
     final requestsAsync = ref.watch(myMaintenanceRequestsProvider);
     final isOwner =
         ref.watch(authControllerProvider).user?.role == UserRole.owner;
@@ -34,44 +61,103 @@ class MaintenanceListScreen extends ConsumerWidget {
             )
           : null,
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () =>
-              ref.read(myMaintenanceRequestsProvider.notifier).refresh(),
-          child: requestsAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => ListView(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Center(
-                    child: Text(
-                      error.toString(),
-                      style: const TextStyle(color: AppColors.error),
-                    ),
-                  ),
-                ),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: _StatusFilterChips(
+                selected: _filter,
+                onChanged: (filter) => setState(() => _filter = filter),
+              ),
             ),
-            data: (requests) => requests.isEmpty
-                ? ListView(
-                    children: const [_EmptyState()],
-                  )
-                : ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: requests
-                        .map(
-                          (request) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _MaintenanceCard(
-                              request: request,
-                              isOwner: isOwner,
-                            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () =>
+                    ref.read(myMaintenanceRequestsProvider.notifier).refresh(),
+                child: requestsAsync.when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (error, _) => ListView(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Center(
+                          child: Text(
+                            error.toString(),
+                            style: const TextStyle(color: AppColors.error),
                           ),
-                        )
-                        .toList(),
+                        ),
+                      ),
+                    ],
                   ),
-          ),
+                  data: (requests) {
+                    final filtered = requests
+                        .where((r) => _filter.matches(r.status))
+                        .toList();
+
+                    if (filtered.isEmpty) {
+                      return ListView(children: const [_EmptyState()]);
+                    }
+
+                    return ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: filtered
+                          .map(
+                            (request) => Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _MaintenanceCard(
+                                request: request,
+                                isOwner: isOwner,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _StatusFilterChips extends StatelessWidget {
+  const _StatusFilterChips({required this.selected, required this.onChanged});
+
+  final _StatusFilter selected;
+  final ValueChanged<_StatusFilter> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _StatusFilter.values.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final filter = _StatusFilter.values[index];
+          final isSelected = filter == selected;
+
+          return ChoiceChip(
+            label: Text(filter.label),
+            selected: isSelected,
+            onSelected: (_) => onChanged(filter),
+            selectedColor: AppColors.primary,
+            backgroundColor: AppColors.surface,
+            labelStyle: TextStyle(
+              color: isSelected ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+            side: BorderSide(
+              color: isSelected ? AppColors.primary : AppColors.textSecondary.withValues(alpha: 0.3),
+            ),
+          );
+        },
       ),
     );
   }
@@ -90,19 +176,25 @@ class _MaintenanceCard extends StatelessWidget {
     MaintenanceStatus.rejected => StatusTone.error,
   };
 
-  StatusTone _priorityTone(MaintenancePriority priority) => switch (priority) {
-    MaintenancePriority.low => StatusTone.neutral,
-    MaintenancePriority.medium => StatusTone.warning,
-    MaintenancePriority.high => StatusTone.error,
-    MaintenancePriority.urgent => StatusTone.error,
+  Color _priorityColor(MaintenancePriority priority) => switch (priority) {
+    MaintenancePriority.low => AppColors.textSecondary,
+    MaintenancePriority.medium => AppColors.warning,
+    MaintenancePriority.high => AppColors.error,
+    MaintenancePriority.urgent => AppColors.error,
   };
+
+  bool get _isUrgent =>
+      request.priority == MaintenancePriority.high ||
+      request.priority == MaintenancePriority.urgent;
 
   @override
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('dd/MM/yyyy');
+    final priorityColor = _priorityColor(request.priority);
 
     return AppCard(
       onTap: () => context.push('/maintenance/${request.id}'),
+      accentColor: _isUrgent ? AppColors.error : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -141,9 +233,15 @@ class _MaintenanceCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              StatusBadge(
-                label: request.priority.label,
-                tone: _priorityTone(request.priority),
+              Icon(Icons.flag_outlined, size: 14, color: priorityColor),
+              const SizedBox(width: 4),
+              Text(
+                request.priority.label,
+                style: TextStyle(
+                  color: priorityColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const Spacer(),
               Text(
