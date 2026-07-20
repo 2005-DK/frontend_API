@@ -98,6 +98,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Se déconnecter'),
+        content: const Text('Voulez-vous vraiment vous déconnecter ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Se déconnecter'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref.read(authControllerProvider.notifier).logout();
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -141,6 +164,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             icon: const Icon(Icons.info_outline),
             tooltip: 'À propos',
             onPressed: () => context.push('/about'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Se déconnecter',
+            onPressed: _confirmLogout,
           ),
         ],
       ),
@@ -239,6 +267,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   label: 'Enregistrer',
                   isLoading: _isSaving,
                   onPressed: _submit,
+                ),
+                const SizedBox(height: 12),
+                AppButton(
+                  label: 'Changer le mot de passe',
+                  variant: AppButtonVariant.outline,
+                  onPressed: () => context.push('/profile/change-password'),
                 ),
               ],
             ),

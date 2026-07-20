@@ -27,6 +27,10 @@ class ProfileController {
     ref.read(authControllerProvider.notifier).updateUser(user);
   }
 
+  Future<void> updatePassword(int userId, Map<String, dynamic> data) {
+    return _repository.updatePassword(userId, data);
+  }
+
   Future<void> uploadAvatar(int userId, String filePath) async {
     final user = await _repository.uploadAvatar(userId, filePath);
     ref.read(authControllerProvider.notifier).updateUser(user);

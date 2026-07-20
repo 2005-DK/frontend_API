@@ -12,6 +12,11 @@ class ProfileApi {
     Map<String, dynamic> data,
   ) => _put('/users/$userId', data);
 
+  Future<Map<String, dynamic>> updatePassword(
+    int userId,
+    Map<String, dynamic> data,
+  ) => _put('/users/$userId/password', data);
+
   Future<Map<String, dynamic>> uploadAvatar(int userId, String filePath) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(

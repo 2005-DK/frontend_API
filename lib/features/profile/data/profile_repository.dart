@@ -11,6 +11,10 @@ class ProfileRepository {
     return User.fromJson(response['data'] as Map<String, dynamic>);
   }
 
+  Future<void> updatePassword(int userId, Map<String, dynamic> data) {
+    return _api.updatePassword(userId, data);
+  }
+
   Future<User> uploadAvatar(int userId, String filePath) async {
     final response = await _api.uploadAvatar(userId, filePath);
     return User.fromJson(response['data'] as Map<String, dynamic>);
