@@ -199,6 +199,7 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
     final payment = widget.payment;
 
     return AppCard(
+      onTap: () => context.push('/payments/${payment.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

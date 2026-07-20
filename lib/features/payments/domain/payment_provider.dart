@@ -31,3 +31,10 @@ class MyPaymentsController extends AsyncNotifier<List<Payment>> {
 final paymentStatsProvider = FutureProvider.autoDispose<PaymentStats>((ref) {
   return ref.watch(paymentRepositoryProvider).stats();
 });
+
+final paymentDetailProvider = FutureProvider.autoDispose.family<Payment, int>((
+  ref,
+  id,
+) {
+  return ref.watch(paymentRepositoryProvider).show(id);
+});
