@@ -14,12 +14,21 @@ import '../../../auth/domain/user_model.dart';
 import '../../domain/payment_model.dart';
 import '../../domain/payment_provider.dart';
 
+final _currency = NumberFormat.currency(
+  locale: 'fr_FR',
+  symbol: 'FCFA',
+  decimalDigits: 0,
+);
+final _monthFormat = DateFormat('MMMM yyyy', 'fr_FR');
+final _dateFormat = DateFormat('dd/MM/yyyy');
+
 class PaymentListScreen extends ConsumerWidget {
   const PaymentListScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final paymentsAsync = ref.watch(myPaymentsProvider);
+    final statsAsync = ref.watch(paymentStatsProvider);
     final isOwner =
         ref.watch(authControllerProvider).user?.role == UserRole.owner;
 
@@ -41,17 +50,11 @@ class PaymentListScreen extends ConsumerWidget {
             await ref.read(myPaymentsProvider.notifier).refresh();
             ref.invalidate(paymentStatsProvider);
           },
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              const _StatsSummary(),
-              const SizedBox(height: 16),
-              paymentsAsync.when(
-                loading: () => const Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-                error: (error, _) => Padding(
+          child: paymentsAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => ListView(
+              children: [
+                Padding(
                   padding: const EdgeInsets.all(32),
                   child: Center(
                     child: Text(
@@ -60,97 +63,180 @@ class PaymentListScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                data: (payments) => payments.isEmpty
-                    ? const _EmptyState()
-                    : Column(
-                        children: payments
-                            .map(
-                              (payment) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: _PaymentCard(
-                                  payment: payment,
-                                  isOwner: isOwner,
-                                ),
-                              ),
-                            )
-                            .toList(),
+              ],
+            ),
+            data: (payments) {
+              if (payments.isEmpty) {
+                return ListView(
+                  children: const [_EmptyState()],
+                );
+              }
+
+              final groups = _groupByMonth(payments);
+
+              return CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      child: _HeroPaymentsCard(statsAsync: statsAsync),
+                    ),
+                  ),
+                  for (final group in groups) ...[
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _MonthHeaderDelegate(label: group.label),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                      sliver: SliverList.separated(
+                        itemCount: group.payments.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) => _PaymentCard(
+                          payment: group.payments[index],
+                          isOwner: isOwner,
+                        ),
                       ),
-              ),
-            ],
+                    ),
+                  ],
+                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
+
+  List<_MonthGroup> _groupByMonth(List<Payment> payments) {
+    final sorted = [...payments]
+      ..sort((a, b) => b.paymentDate.compareTo(a.paymentDate));
+
+    final groups = <String, List<Payment>>{};
+    for (final payment in sorted) {
+      final key = '${payment.paymentDate.year}-${payment.paymentDate.month}';
+      groups.putIfAbsent(key, () => []).add(payment);
+    }
+
+    return groups.entries
+        .map(
+          (entry) => _MonthGroup(
+            label: _capitalize(_monthFormat.format(entry.value.first.paymentDate)),
+            payments: entry.value,
+          ),
+        )
+        .toList();
+  }
+
+  String _capitalize(String value) =>
+      value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);
 }
 
-class _StatsSummary extends ConsumerWidget {
-  const _StatsSummary();
+class _MonthGroup {
+  const _MonthGroup({required this.label, required this.payments});
+
+  final String label;
+  final List<Payment> payments;
+}
+
+class _MonthHeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _MonthHeaderDelegate({required this.label});
+
+  final String label;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final statsAsync = ref.watch(paymentStatsProvider);
-    final currency = NumberFormat.currency(
-      locale: 'fr_FR',
-      symbol: 'FCFA',
-      decimalDigits: 0,
-    );
+  double get minExtent => 36;
 
-    return statsAsync.when(
-      loading: () => const SizedBox.shrink(),
-      error: (error, _) => const SizedBox.shrink(),
-      data: (stats) => Row(
-        children: [
-          Expanded(
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Total validé',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    currency.format(stats.totalValidated),
-                    style: const TextStyle(
-                      color: AppColors.success,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
+  @override
+  double get maxExtent => 36;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: AppColors.background,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      alignment: Alignment.centerLeft,
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+          color: AppColors.textSecondary,
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _MonthHeaderDelegate oldDelegate) =>
+      oldDelegate.label != label;
+}
+
+class _HeroPaymentsCard extends StatelessWidget {
+  const _HeroPaymentsCard({required this.statsAsync});
+
+  final AsyncValue<PaymentStats> statsAsync;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryLight],
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: statsAsync.when(
+        loading: () => const SizedBox(
+          height: 72,
+          child: Center(
+            child: CircularProgressIndicator(color: Colors.white),
+          ),
+        ),
+        error: (error, _) => Text(
+          error.toString(),
+          style: const TextStyle(color: Colors.white),
+        ),
+        data: (stats) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Total validé',
+              style: TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _currency.format(stats.totalValidated),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 32,
+                fontWeight: FontWeight.w800,
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'En attente',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                    ),
+            if (stats.totalPending > 0) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '${_currency.format(stats.totalPending)} en attente',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    currency.format(stats.totalPending),
-                    style: const TextStyle(
-                      color: AppColors.warning,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -190,12 +276,6 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
 
   @override
   Widget build(BuildContext context) {
-    final currency = NumberFormat.currency(
-      locale: 'fr_FR',
-      symbol: 'FCFA',
-      decimalDigits: 0,
-    );
-    final dateFormat = DateFormat('dd/MM/yyyy');
     final payment = widget.payment;
 
     return AppCard(
@@ -207,8 +287,11 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
             children: [
               Expanded(
                 child: Text(
-                  payment.propertyTitle,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  payment.periodCovered,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -221,11 +304,13 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Période : ${payment.periodCovered}',
+            payment.propertyTitle,
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           if (widget.isOwner)
             Text(
@@ -239,17 +324,19 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
           Row(
             children: [
               Text(
-                dateFormat.format(payment.paymentDate),
+                'Enregistré le ${_dateFormat.format(payment.paymentDate)}',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 12,
+                  fontSize: 11,
                 ),
               ),
               const Spacer(),
               Text(
-                currency.format(payment.amount),
-                style: const TextStyle(
-                  color: AppColors.primary,
+                _currency.format(payment.amount),
+                style: TextStyle(
+                  color: payment.status == PaymentStatus.validated
+                      ? AppColors.accent
+                      : AppColors.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
