@@ -123,7 +123,7 @@ Typographie : Inter via `google_fonts`. Composants standardisés déjà créés 
 
 | Module | Écrans |
 |---|---|
-| Authentification | Splash, Onboarding, Connexion, Inscription, Mot de passe oublié, Vérification OTP |
+| Authentification | Splash, Connexion, Inscription, Mot de passe oublié |
 | Accueil | Dashboard Propriétaire, Dashboard Locataire |
 | Biens | Liste, Détail, Ajouter/Modifier, Galerie photos |
 | Contrats | Liste, Détail, Créer, Visualiseur PDF |
@@ -161,7 +161,7 @@ Chaque phase = un module côté frontend **et** son équivalent côté backend (
 | **11. Tableau de bord** | 4 routes stats/dashboard | Écrans statistiques (graphiques revenus, occupation) | Les chiffres affichés correspondent aux données réelles |
 | **12. Finitions** | `activity_logs`, policies globales, revue sécurité, doc API | Gestion d'erreurs globale, états vides/loading soignés, build APK de démo | App utilisable de bout en bout par les deux rôles sans crash |
 
-**État actuel : Phase 0 terminée (voir checkpoint). Prochaine étape : Phase 1 — Authentification.**
+**État actuel : Phases 0 à 12 livrées (auth, profils, biens, baux, paiements, quittances, maintenance, messagerie, notifications, tableau de bord, finitions). Module 13 — Audit et complétion en cours : voir historique git pour le détail des écrans ajoutés suite à l'audit du 20/07/2026 (déconnexion, statistiques, dépenses, détail paiement, mot de passe).**
 
 ---
 
