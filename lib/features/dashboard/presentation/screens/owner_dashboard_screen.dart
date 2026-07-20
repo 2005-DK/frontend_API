@@ -8,6 +8,8 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../auth/domain/auth_provider.dart';
+import '../../../expenses/domain/expense_model.dart';
+import '../../../expenses/domain/expense_provider.dart';
 import '../../../maintenance/domain/maintenance_model.dart';
 import '../../../notifications/domain/notification_provider.dart';
 import '../../../payments/domain/payment_model.dart';
@@ -22,6 +24,7 @@ import '../widgets/revenue_chart.dart';
 const _ownerQuickLinks = [
   QuickLink(icon: Icons.build_outlined, label: 'Maintenance', route: '/maintenance'),
   QuickLink(icon: Icons.receipt_long_outlined, label: 'Quittances', route: '/receipts'),
+  QuickLink(icon: Icons.bar_chart_outlined, label: 'Statistiques', route: '/statistics'),
 ];
 
 final _currency = NumberFormat.currency(
@@ -37,6 +40,7 @@ class OwnerDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardAsync = ref.watch(ownerDashboardProvider);
     final revenueAsync = ref.watch(revenueChartProvider);
+    final expensesAsync = ref.watch(myExpensesProvider);
     final user = ref.watch(authControllerProvider).user;
     final unreadCount = ref.watch(unreadNotificationsCountProvider);
     final firstName = (user?.name ?? '').split(' ').first;
@@ -143,6 +147,10 @@ class OwnerDashboardScreen extends ConsumerWidget {
                 final maintenanceSection = _OpenMaintenanceSection(
                   requests: dashboard.openMaintenanceRequests,
                 );
+                final expensesSection = _ExpensesSection(
+                  expensesAsync: expensesAsync,
+                  monthlyRevenue: dashboard.monthlyRevenue,
+                );
 
                 if (isExpanded) {
                   return SingleChildScrollView(
@@ -174,6 +182,8 @@ class OwnerDashboardScreen extends ConsumerWidget {
                               recentPaymentsSection,
                               const SizedBox(height: 16),
                               maintenanceSection,
+                              const SizedBox(height: 16),
+                              expensesSection,
                             ],
                           ),
                         ),
@@ -196,6 +206,8 @@ class OwnerDashboardScreen extends ConsumerWidget {
                     recentPaymentsSection,
                     const SizedBox(height: 16),
                     maintenanceSection,
+                    const SizedBox(height: 16),
+                    expensesSection,
                   ],
                 );
               },
@@ -397,6 +409,140 @@ class _RecentPaymentsSection extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _ExpensesSection extends StatelessWidget {
+  const _ExpensesSection({
+    required this.expensesAsync,
+    required this.monthlyRevenue,
+  });
+
+  final AsyncValue<List<Expense>> expensesAsync;
+  final double monthlyRevenue;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Charges',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          expensesAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => Text(
+              error.toString(),
+              style: const TextStyle(color: AppColors.error),
+            ),
+            data: (expenses) {
+              final total = expenses.fold<double>(
+                0,
+                (sum, expense) => sum + expense.amount,
+              );
+              final netBalance = monthlyRevenue - total;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ExpenseFigure(
+                          label: 'Charges totales',
+                          value: _currency.format(total),
+                          color: AppColors.error,
+                        ),
+                      ),
+                      Expanded(
+                        child: _ExpenseFigure(
+                          label: 'Solde net',
+                          value: _currency.format(netBalance),
+                          color: netBalance >= 0
+                              ? AppColors.success
+                              : AppColors.error,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (expenses.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: Text(
+                        'Aucune charge enregistrée.',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    )
+                  else
+                    ...expenses.take(3).map(
+                      (expense) => Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${expense.property.title} · ${expense.category.label}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              _currency.format(expense.amount),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExpenseFigure extends StatelessWidget {
+  const _ExpenseFigure({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+      ],
     );
   }
 }
