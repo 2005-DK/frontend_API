@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/network/api_exception.dart';
@@ -9,6 +10,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../auth/domain/auth_provider.dart';
 import '../../../auth/domain/user_model.dart';
+import '../../../receipts/domain/receipt_provider.dart';
 import '../../domain/payment_model.dart';
 import '../../domain/payment_provider.dart';
 
@@ -107,8 +109,10 @@ class _PaymentDetailScreenState extends ConsumerState<PaymentDetailScreen> {
                     const SizedBox(height: 16),
                     Text(
                       _currency.format(payment.amount),
-                      style: const TextStyle(
-                        color: AppColors.primary,
+                      style: TextStyle(
+                        color: payment.status == PaymentStatus.validated
+                            ? AppColors.accent
+                            : AppColors.primary,
                         fontWeight: FontWeight.w800,
                         fontSize: 28,
                       ),
@@ -133,6 +137,10 @@ class _PaymentDetailScreenState extends ConsumerState<PaymentDetailScreen> {
                   ],
                 ),
               ),
+              if (payment.status == PaymentStatus.validated) ...[
+                const SizedBox(height: 16),
+                _ReceiptCta(paymentId: payment.id),
+              ],
               if (isOwner && payment.status == PaymentStatus.pending) ...[
                 const SizedBox(height: 16),
                 AppButton(
@@ -145,6 +153,36 @@ class _PaymentDetailScreenState extends ConsumerState<PaymentDetailScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ReceiptCta extends ConsumerWidget {
+  const _ReceiptCta({required this.paymentId});
+
+  final int paymentId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final receiptsAsync = ref.watch(myReceiptsProvider);
+
+    return receiptsAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (error, _) => const SizedBox.shrink(),
+      data: (receipts) {
+        final matches = receipts.where((r) => r.payment.id == paymentId);
+        if (matches.isEmpty) return const SizedBox.shrink();
+        final receipt = matches.first;
+
+        return AppButton(
+          label: 'Voir la quittance',
+          variant: AppButtonVariant.outline,
+          onPressed: () => context.push(
+            '/receipts/${receipt.id}/view',
+            extra: receipt.pdfUrl,
+          ),
+        );
+      },
     );
   }
 }
