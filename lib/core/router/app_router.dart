@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/domain/auth_provider.dart';
 import '../../features/auth/domain/auth_state.dart';
 import '../../features/auth/domain/user_model.dart';
+import '../../features/auth/presentation/screens/complete_profile_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
@@ -43,7 +44,10 @@ const _publicPaths = {'/login', '/register', '/forgot-password'};
 class _AuthRefreshNotifier extends ChangeNotifier {
   _AuthRefreshNotifier(Ref ref) {
     ref.listen(authControllerProvider, (previous, next) {
-      if (previous?.status != next.status) notifyListeners();
+      final statusChanged = previous?.status != next.status;
+      final profileCompletedChanged =
+          previous?.user?.profileCompleted != next.user?.profileCompleted;
+      if (statusChanged || profileCompletedChanged) notifyListeners();
     });
   }
 }
@@ -68,10 +72,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         return _publicPaths.contains(path) ? null : '/login';
       }
 
-      if (path == '/splash' || _publicPaths.contains(path)) {
-        return authState.user!.role == UserRole.owner
-            ? '/owner/home'
-            : '/tenant/home';
+      final user = authState.user!;
+
+      // Un compte créé via Google Sign-In sans rôle/téléphone ne peut
+      // accéder à rien d'autre tant que ce n'est pas complété — aucun
+      // moyen de contourner cet écran.
+      if (!user.profileCompleted) {
+        return path == '/complete-profile' ? null : '/complete-profile';
+      }
+
+      if (path == '/complete-profile' ||
+          path == '/splash' ||
+          _publicPaths.contains(path)) {
+        return user.role == UserRole.owner ? '/owner/home' : '/tenant/home';
       }
 
       return null;
@@ -89,6 +102,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/complete-profile',
+        builder: (context, state) => const CompleteProfileScreen(),
       ),
       GoRoute(
         path: '/owner/home',

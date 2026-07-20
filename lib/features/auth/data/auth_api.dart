@@ -32,6 +32,24 @@ class AuthApi {
     required String password,
   }) => _post('/auth/login', {'login': login, 'password': password});
 
+  Future<Map<String, dynamic>> google({
+    required String idToken,
+    String deviceType = 'android',
+  }) => _post('/auth/google', {
+    'id_token': idToken,
+    'device_type': deviceType,
+  });
+
+  Future<Map<String, dynamic>> completeProfile({
+    required String role,
+    required String phone,
+  }) => _put('/auth/complete-profile', {
+    'role': role,
+    'phone': phone,
+    'terms_accepted': true,
+    'privacy_accepted': true,
+  });
+
   Future<void> logout() => _post('/auth/logout', const {});
 
   Future<Map<String, dynamic>> refresh() => _post('/auth/refresh', const {});
@@ -73,6 +91,18 @@ class AuthApi {
   Future<Map<String, dynamic>> _get(String path) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(path);
+      return response.data ?? const {};
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> _put(
+    String path,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final response = await _dio.put<Map<String, dynamic>>(path, data: data);
       return response.data ?? const {};
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);

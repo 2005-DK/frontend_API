@@ -2,11 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_client.dart';
 import '../data/auth_repository.dart';
+import '../data/google_sign_in_service.dart';
 import 'auth_state.dart';
 import 'user_model.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(),
+);
+
+final googleSignInServiceProvider = Provider<GoogleSignInService>(
+  (ref) => GoogleSignInService(),
 );
 
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(
@@ -65,6 +70,22 @@ class AuthController extends Notifier<AuthState> {
       password: password,
       passwordConfirmation: passwordConfirmation,
       role: role,
+    );
+    state = AuthState.authenticated(user);
+  }
+
+  Future<void> loginWithGoogle(String idToken) async {
+    final user = await _repository.loginWithGoogle(idToken);
+    state = AuthState.authenticated(user);
+  }
+
+  Future<void> completeProfile({
+    required UserRole role,
+    required String phone,
+  }) async {
+    final user = await _repository.completeProfile(
+      role: role.name,
+      phone: phone,
     );
     state = AuthState.authenticated(user);
   }

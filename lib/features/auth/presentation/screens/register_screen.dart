@@ -1,15 +1,17 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/branded_header.dart';
+import '../../../../core/widgets/google_button.dart';
+import '../../../../core/widgets/max_width_body.dart';
 import '../../domain/auth_provider.dart';
 import '../../domain/user_model.dart';
+import '../widgets/role_selector.dart';
+import '../widgets/terms_checkbox.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -28,6 +30,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   UserRole _role = UserRole.tenant;
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
   bool _termsAccepted = false;
   String? _errorMessage;
 
@@ -67,201 +70,163 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
+  Future<void> _signInWithGoogle() async {
+    setState(() {
+      _isGoogleLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final idToken = await ref.read(googleSignInServiceProvider).signIn();
+      if (idToken == null) return;
+
+      await ref.read(authControllerProvider.notifier).loginWithGoogle(idToken);
+    } on ApiException catch (e) {
+      setState(() => _errorMessage = e.message);
+    } finally {
+      if (mounted) setState(() => _isGoogleLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Créer un compte')),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Center(child: BrandedHeader(compactHeight: 56)),
-                const SizedBox(height: 24),
-                if (_errorMessage != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.error.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(10),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isCompact = constraints.maxWidth < 600;
+            final blockSpacing = isCompact ? 16.0 : 24.0;
+
+            final form = MaxWidthBody(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(child: BrandedHeader(compactHeight: 56)),
+                    const SizedBox(height: 24),
+                    if (_errorMessage != null) ...[
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.error.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _errorMessage!,
+                          style: const TextStyle(color: AppColors.error),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    RoleSelector(
+                      role: _role,
+                      onChanged: (role) => setState(() => _role = role),
                     ),
-                    child: Text(
-                      _errorMessage!,
-                      style: const TextStyle(color: AppColors.error),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Nom complet',
+                      controller: _nameController,
+                      prefixIcon: const Icon(Icons.badge_outlined),
+                      validator: (value) =>
+                          (value == null || value.trim().isEmpty)
+                          ? 'Ce champ est requis.'
+                          : null,
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                _RoleSelector(
-                  role: _role,
-                  onChanged: (role) => setState(() => _role = role),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Email',
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      prefixIcon: const Icon(Icons.email_outlined),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Ce champ est requis.';
+                        }
+                        if (!value.contains('@')) return 'Email invalide.';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Téléphone',
+                      controller: _phoneController,
+                      keyboardType: TextInputType.phone,
+                      prefixIcon: const Icon(Icons.phone_outlined),
+                      validator: (value) =>
+                          (value == null || value.trim().isEmpty)
+                          ? 'Ce champ est requis.'
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Mot de passe',
+                      controller: _passwordController,
+                      obscureText: true,
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Ce champ est requis.';
+                        }
+                        if (value.length < 8) return '8 caractères minimum.';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Confirmer le mot de passe',
+                      controller: _passwordConfirmationController,
+                      obscureText: true,
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      validator: (value) => value != _passwordController.text
+                          ? 'Les mots de passe ne correspondent pas.'
+                          : null,
+                    ),
+                    const SizedBox(height: 20),
+                    TermsCheckbox(
+                      accepted: _termsAccepted,
+                      onChanged: (value) =>
+                          setState(() => _termsAccepted = value),
+                    ),
+                    SizedBox(height: blockSpacing),
+                    AppButton(
+                      label: 'Créer mon compte',
+                      isLoading: _isLoading,
+                      onPressed: _termsAccepted ? _submit : null,
+                    ),
+                    SizedBox(height: blockSpacing),
+                    const OrSeparator(),
+                    SizedBox(height: blockSpacing),
+                    GoogleButton(
+                      isLoading: _isGoogleLoading,
+                      onPressed: _signInWithGoogle,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Nom complet',
-                  controller: _nameController,
-                  prefixIcon: const Icon(Icons.badge_outlined),
-                  validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'Ce champ est requis.'
-                      : null,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Email',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  prefixIcon: const Icon(Icons.email_outlined),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Ce champ est requis.';
-                    }
-                    if (!value.contains('@')) return 'Email invalide.';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Téléphone',
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  prefixIcon: const Icon(Icons.phone_outlined),
-                  validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'Ce champ est requis.'
-                      : null,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Mot de passe',
-                  controller: _passwordController,
-                  obscureText: true,
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Ce champ est requis.';
-                    }
-                    if (value.length < 8) return '8 caractères minimum.';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Confirmer le mot de passe',
-                  controller: _passwordConfirmationController,
-                  obscureText: true,
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  validator: (value) => value != _passwordController.text
-                      ? 'Les mots de passe ne correspondent pas.'
-                      : null,
-                ),
-                const SizedBox(height: 20),
-                _TermsCheckbox(
-                  accepted: _termsAccepted,
-                  onChanged: (value) =>
-                      setState(() => _termsAccepted = value),
-                ),
-                const SizedBox(height: 20),
-                AppButton(
-                  label: 'Créer mon compte',
-                  isLoading: _isLoading,
-                  onPressed: _termsAccepted ? _submit : null,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TermsCheckbox extends StatelessWidget {
-  const _TermsCheckbox({required this.accepted, required this.onChanged});
-
-  final bool accepted;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final baseStyle = const TextStyle(
-      color: AppColors.textSecondary,
-      fontSize: 13,
-      height: 1.4,
-    );
-    final linkStyle = baseStyle.copyWith(
-      color: AppColors.primary,
-      fontWeight: FontWeight.w600,
-      decoration: TextDecoration.underline,
-    );
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Checkbox(
-          value: accepted,
-          onChanged: (value) => onChanged(value ?? false),
-          activeColor: AppColors.primary,
-        ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: RichText(
-              text: TextSpan(
-                style: baseStyle,
-                children: [
-                  const TextSpan(text: "J'accepte les "),
-                  TextSpan(
-                    text: "Conditions Générales d'Utilisation",
-                    style: linkStyle,
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () => context.push('/legal/terms'),
-                  ),
-                  const TextSpan(text: ' et la '),
-                  TextSpan(
-                    text: 'Politique de confidentialité',
-                    style: linkStyle,
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () => context.push('/legal/privacy'),
-                  ),
-                  const TextSpan(text: '.'),
-                ],
               ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
+            );
 
-class _RoleSelector extends StatelessWidget {
-  const _RoleSelector({required this.role, required this.onChanged});
+            if (isCompact) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: form,
+              );
+            }
 
-  final UserRole role;
-  final ValueChanged<UserRole> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return SegmentedButton<UserRole>(
-      segments: const [
-        ButtonSegment(
-          value: UserRole.tenant,
-          label: Text('Locataire'),
-          icon: Icon(Icons.key_outlined),
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 48,
+                  ),
+                  child: Center(child: form),
+                ),
+              ),
+            );
+          },
         ),
-        ButtonSegment(
-          value: UserRole.owner,
-          label: Text('Propriétaire'),
-          icon: Icon(Icons.apartment_outlined),
-        ),
-      ],
-      selected: {role},
-      onSelectionChanged: (selection) => onChanged(selection.first),
-      style: SegmentedButton.styleFrom(
-        selectedBackgroundColor: AppColors.primary,
-        selectedForegroundColor: Colors.white,
       ),
     );
   }

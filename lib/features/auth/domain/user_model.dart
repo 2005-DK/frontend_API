@@ -50,6 +50,7 @@ class User {
     required this.role,
     this.emailVerifiedAt,
     this.profile = const UserProfile(),
+    this.profileCompleted = true,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -57,12 +58,13 @@ class User {
       id: json['id'] as int,
       name: json['name'] as String,
       email: json['email'] as String,
-      phone: json['phone'] as String,
+      phone: json['phone'] as String? ?? '',
       role: UserRole.fromString(json['role'] as String),
       emailVerifiedAt: json['email_verified_at'] != null
           ? DateTime.tryParse(json['email_verified_at'] as String)
           : null,
       profile: UserProfile.fromJson(json['profile'] as Map<String, dynamic>?),
+      profileCompleted: json['profile_completed'] as bool? ?? true,
     );
   }
 
@@ -73,6 +75,7 @@ class User {
   final UserRole role;
   final DateTime? emailVerifiedAt;
   final UserProfile profile;
+  final bool profileCompleted;
 
   bool get isEmailVerified => emailVerifiedAt != null;
 }

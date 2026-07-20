@@ -34,6 +34,21 @@ class AuthRepository {
     return _persistSession(data);
   }
 
+  Future<User> loginWithGoogle(String idToken) async {
+    final data = await _api.google(idToken: idToken);
+    return _persistSession(data);
+  }
+
+  Future<User> completeProfile({
+    required String role,
+    required String phone,
+  }) async {
+    final data = await _api.completeProfile(role: role, phone: phone);
+    final user = User.fromJson(data['data'] as Map<String, dynamic>);
+    await SecureStorage.instance.saveRole(user.role.name);
+    return user;
+  }
+
   Future<void> logout() async {
     try {
       await _api.logout();
