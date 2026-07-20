@@ -29,8 +29,8 @@ class PaymentListScreen extends ConsumerWidget {
       floatingActionButton: !isOwner
           ? FloatingActionButton.extended(
               onPressed: () => context.push('/payments/initiate'),
-              backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.primary,
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
               icon: const Icon(Icons.payments_outlined),
               label: const Text('Payer'),
             )

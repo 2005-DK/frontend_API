@@ -23,8 +23,8 @@ class PropertyListScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Mes biens')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push('/properties/create'),
-        backgroundColor: AppColors.accent,
-        foregroundColor: AppColors.primary,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         child: const Icon(Icons.add),
       ),
       body: SafeArea(

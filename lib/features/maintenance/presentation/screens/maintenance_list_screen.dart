@@ -27,8 +27,8 @@ class MaintenanceListScreen extends ConsumerWidget {
       floatingActionButton: !isOwner
           ? FloatingActionButton.extended(
               onPressed: () => context.push('/maintenance/create'),
-              backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.primary,
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
               icon: const Icon(Icons.add),
               label: const Text('Signaler'),
             )

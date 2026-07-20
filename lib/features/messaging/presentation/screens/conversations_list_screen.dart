@@ -46,8 +46,8 @@ class _ConversationsListScreenState
       appBar: AppBar(title: const Text('Messages')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/messages/new'),
-        backgroundColor: AppColors.accent,
-        foregroundColor: AppColors.primary,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         icon: const Icon(Icons.edit_outlined),
         label: const Text('Nouveau'),
       ),

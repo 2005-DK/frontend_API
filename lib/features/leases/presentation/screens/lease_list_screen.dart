@@ -27,8 +27,8 @@ class LeaseListScreen extends ConsumerWidget {
       floatingActionButton: isOwner
           ? FloatingActionButton(
               onPressed: () => context.push('/leases/create'),
-              backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.primary,
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
               child: const Icon(Icons.add),
             )
           : null,
