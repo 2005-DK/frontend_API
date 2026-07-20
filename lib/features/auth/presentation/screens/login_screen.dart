@@ -7,7 +7,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/branded_header.dart';
-import '../../../../core/widgets/google_button.dart';
 import '../../../../core/widgets/max_width_body.dart';
 import '../../domain/auth_provider.dart';
 
@@ -24,7 +23,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _isLoading = false;
-  bool _isGoogleLoading = false;
   String? _errorMessage;
 
   @override
@@ -53,24 +51,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() => _errorMessage = e.message);
     } finally {
       if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _signInWithGoogle() async {
-    setState(() {
-      _isGoogleLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final idToken = await ref.read(googleSignInServiceProvider).signIn();
-      if (idToken == null) return;
-
-      await ref.read(authControllerProvider.notifier).loginWithGoogle(idToken);
-    } on ApiException catch (e) {
-      setState(() => _errorMessage = e.message);
-    } finally {
-      if (mounted) setState(() => _isGoogleLoading = false);
     }
   }
 
@@ -155,13 +135,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       label: 'Se connecter',
                       isLoading: _isLoading,
                       onPressed: _submit,
-                    ),
-                    SizedBox(height: blockSpacing),
-                    const OrSeparator(),
-                    SizedBox(height: blockSpacing),
-                    GoogleButton(
-                      isLoading: _isGoogleLoading,
-                      onPressed: _signInWithGoogle,
                     ),
                     const SizedBox(height: 24),
                     Wrap(

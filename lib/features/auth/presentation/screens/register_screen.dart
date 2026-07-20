@@ -6,7 +6,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/branded_header.dart';
-import '../../../../core/widgets/google_button.dart';
 import '../../../../core/widgets/max_width_body.dart';
 import '../../domain/auth_provider.dart';
 import '../../domain/user_model.dart';
@@ -30,7 +29,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   UserRole _role = UserRole.tenant;
   bool _isLoading = false;
-  bool _isGoogleLoading = false;
   bool _termsAccepted = false;
   String? _errorMessage;
 
@@ -67,24 +65,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       setState(() => _errorMessage = e.message);
     } finally {
       if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _signInWithGoogle() async {
-    setState(() {
-      _isGoogleLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final idToken = await ref.read(googleSignInServiceProvider).signIn();
-      if (idToken == null) return;
-
-      await ref.read(authControllerProvider.notifier).loginWithGoogle(idToken);
-    } on ApiException catch (e) {
-      setState(() => _errorMessage = e.message);
-    } finally {
-      if (mounted) setState(() => _isGoogleLoading = false);
     }
   }
 
@@ -194,13 +174,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       label: 'Créer mon compte',
                       isLoading: _isLoading,
                       onPressed: _termsAccepted ? _submit : null,
-                    ),
-                    SizedBox(height: blockSpacing),
-                    const OrSeparator(),
-                    SizedBox(height: blockSpacing),
-                    GoogleButton(
-                      isLoading: _isGoogleLoading,
-                      onPressed: _signInWithGoogle,
                     ),
                   ],
                 ),
