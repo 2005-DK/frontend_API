@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
@@ -29,6 +30,9 @@ abstract final class AppTheme {
           color: Colors.white,
           fontSize: 18,
           fontWeight: FontWeight.w600,
+        ),
+        systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(
+          statusBarColor: AppColors.primary,
         ),
       ),
       cardTheme: const CardThemeData(
