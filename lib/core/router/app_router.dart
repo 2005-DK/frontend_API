@@ -10,8 +10,10 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/dashboard/presentation/screens/owner_dashboard_screen.dart';
+import '../../features/dashboard/presentation/screens/statistics_screen.dart';
 import '../../features/dashboard/presentation/screens/tenant_dashboard_screen.dart';
 import '../../features/profile/presentation/screens/about_screen.dart';
+import '../../features/profile/presentation/screens/change_password_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/leases/presentation/screens/lease_detail_screen.dart';
 import '../../features/leases/presentation/screens/lease_form_screen.dart';
@@ -23,6 +25,7 @@ import '../../features/messaging/presentation/screens/conversations_list_screen.
 import '../../features/messaging/presentation/screens/message_thread_screen.dart';
 import '../../features/messaging/presentation/screens/new_conversation_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/payments/presentation/screens/payment_detail_screen.dart';
 import '../../features/payments/presentation/screens/payment_initiate_screen.dart';
 import '../../features/payments/presentation/screens/payment_list_screen.dart';
 import '../../features/properties/presentation/screens/property_detail_screen.dart';
@@ -95,12 +98,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const TenantDashboardScreen(),
       ),
       GoRoute(
+        path: '/statistics',
+        builder: (context, state) => const StatisticsScreen(),
+      ),
+      GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         path: '/about',
         builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: '/profile/change-password',
+        builder: (context, state) => const ChangePasswordScreen(),
       ),
       GoRoute(
         path: '/properties',
@@ -154,6 +165,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/payments/initiate',
         builder: (context, state) => const PaymentInitiateScreen(),
+      ),
+      GoRoute(
+        path: '/payments/:id',
+        builder: (context, state) => PaymentDetailScreen(
+          paymentId: int.parse(state.pathParameters['id']!),
+        ),
       ),
       GoRoute(
         path: '/receipts',
