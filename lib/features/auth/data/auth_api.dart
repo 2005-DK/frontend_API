@@ -21,6 +21,10 @@ class AuthApi {
     'password': password,
     'password_confirmation': passwordConfirmation,
     'role': role,
+    // Le formulaire d'inscription bloque la soumission tant que la case
+    // CGU/Politique de confidentialité n'est pas cochée — voir register_screen.dart.
+    'terms_accepted': true,
+    'privacy_accepted': true,
   });
 
   Future<Map<String, dynamic>> login({

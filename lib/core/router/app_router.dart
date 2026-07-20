@@ -13,6 +13,7 @@ import '../../features/dashboard/presentation/screens/owner_dashboard_screen.dar
 import '../../features/dashboard/presentation/screens/statistics_screen.dart';
 import '../../features/dashboard/presentation/screens/tenant_dashboard_screen.dart';
 import '../../features/profile/presentation/screens/about_screen.dart';
+import '../../features/legal/presentation/screens/legal_document_screen.dart';
 import '../../features/profile/presentation/screens/change_password_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/leases/presentation/screens/lease_detail_screen.dart';
@@ -108,6 +109,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/about',
         builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: '/legal/terms',
+        builder: (context, state) => LegalDocumentScreen.termsOfService,
+      ),
+      GoRoute(
+        path: '/legal/privacy',
+        builder: (context, state) => LegalDocumentScreen.privacyPolicy,
       ),
       GoRoute(
         path: '/profile/change-password',

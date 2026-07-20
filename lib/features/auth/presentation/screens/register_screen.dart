@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -26,6 +28,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   UserRole _role = UserRole.tenant;
   bool _isLoading = false;
+  bool _termsAccepted = false;
   String? _errorMessage;
 
   @override
@@ -153,17 +156,82 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ? 'Les mots de passe ne correspondent pas.'
                       : null,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
+                _TermsCheckbox(
+                  accepted: _termsAccepted,
+                  onChanged: (value) =>
+                      setState(() => _termsAccepted = value),
+                ),
+                const SizedBox(height: 20),
                 AppButton(
                   label: 'Créer mon compte',
                   isLoading: _isLoading,
-                  onPressed: _submit,
+                  onPressed: _termsAccepted ? _submit : null,
                 ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _TermsCheckbox extends StatelessWidget {
+  const _TermsCheckbox({required this.accepted, required this.onChanged});
+
+  final bool accepted;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final baseStyle = const TextStyle(
+      color: AppColors.textSecondary,
+      fontSize: 13,
+      height: 1.4,
+    );
+    final linkStyle = baseStyle.copyWith(
+      color: AppColors.primary,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.underline,
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Checkbox(
+          value: accepted,
+          onChanged: (value) => onChanged(value ?? false),
+          activeColor: AppColors.primary,
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: RichText(
+              text: TextSpan(
+                style: baseStyle,
+                children: [
+                  const TextSpan(text: "J'accepte les "),
+                  TextSpan(
+                    text: "Conditions Générales d'Utilisation",
+                    style: linkStyle,
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () => context.push('/legal/terms'),
+                  ),
+                  const TextSpan(text: ' et la '),
+                  TextSpan(
+                    text: 'Politique de confidentialité',
+                    style: linkStyle,
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () => context.push('/legal/privacy'),
+                  ),
+                  const TextSpan(text: '.'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
