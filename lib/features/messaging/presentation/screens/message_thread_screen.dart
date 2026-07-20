@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/domain/auth_provider.dart';
+import '../../domain/message_model.dart';
 import '../../domain/message_provider.dart';
 
 class MessageThreadScreen extends ConsumerStatefulWidget {
@@ -102,54 +103,13 @@ class _MessageThreadScreenState extends ConsumerState<MessageThreadScreen> {
                         itemBuilder: (context, index) {
                           final message = messages[index];
                           final isMine = message.sender.id == meId;
+                          final isLastInGroup = index == messages.length - 1 ||
+                              messages[index + 1].sender.id != message.sender.id;
 
-                          return Align(
-                            alignment: isMine
-                                ? Alignment.centerRight
-                                : Alignment.centerLeft,
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
-                              ),
-                              constraints: BoxConstraints(
-                                maxWidth:
-                                    MediaQuery.of(context).size.width * 0.75,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isMine
-                                    ? AppColors.primary
-                                    : AppColors.surface,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    message.content,
-                                    style: TextStyle(
-                                      color: isMine
-                                          ? Colors.white
-                                          : AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    DateFormat(
-                                      'dd/MM HH:mm',
-                                    ).format(message.createdAt),
-                                    style: TextStyle(
-                                      color: isMine
-                                          ? Colors.white70
-                                          : AppColors.textSecondary,
-                                      fontSize: 10,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          return _MessageBubble(
+                            message: message,
+                            isMine: isMine,
+                            isLastInGroup: isLastInGroup,
                           );
                         },
                       ),
@@ -189,6 +149,93 @@ class _MessageThreadScreenState extends ConsumerState<MessageThreadScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MessageBubble extends StatelessWidget {
+  const _MessageBubble({
+    required this.message,
+    required this.isMine,
+    required this.isLastInGroup,
+  });
+
+  final ChatMessage message;
+  final bool isMine;
+  final bool isLastInGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    final bubble = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.of(context).size.width * 0.7,
+      ),
+      decoration: BoxDecoration(
+        color: isMine ? AppColors.primary : AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            message.content,
+            style: TextStyle(
+              color: isMine ? Colors.white : AppColors.textPrimary,
+            ),
+          ),
+          if (isLastInGroup) ...[
+            const SizedBox(height: 4),
+            Text(
+              DateFormat('dd/MM HH:mm').format(message.createdAt),
+              style: TextStyle(
+                color: isMine ? Colors.white70 : AppColors.textSecondary,
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    if (isMine) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: Align(alignment: Alignment.centerRight, child: bubble),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: isLastInGroup
+                ? CircleAvatar(
+                    radius: 14,
+                    backgroundColor: AppColors.primaryLight,
+                    child: Text(
+                      message.sender.name.isNotEmpty
+                          ? message.sender.name[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  )
+                : null,
+          ),
+          const SizedBox(width: 8),
+          Flexible(child: bubble),
+        ],
       ),
     );
   }

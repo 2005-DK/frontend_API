@@ -108,6 +108,20 @@ class _ConversationCard extends StatelessWidget {
       ),
       child: Row(
         children: [
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: AppColors.primaryLight,
+            child: Text(
+              conversation.user.name.isNotEmpty
+                  ? conversation.user.name[0].toUpperCase()
+                  : '?',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
