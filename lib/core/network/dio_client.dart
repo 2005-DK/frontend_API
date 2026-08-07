@@ -16,8 +16,10 @@ class DioClient {
     _dio = Dio(
       BaseOptions(
         baseUrl: apiBaseUrl,
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 15),
+        // 60s : une instance Render Free peut mettre jusqu'à ~50s à se
+        // réveiller après une période d'inactivité (cold start).
+        connectTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
         headers: {'Accept': 'application/json'},
       ),
     );
