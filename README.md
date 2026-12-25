@@ -1,17 +1,31 @@
-# gestion_locative
+# Gestion locative – application mobile (Flutter)
 
-A new Flutter project.
+Application mobile de gestion locative développée avec **Flutter**. Elle consomme l'API Laravel [Immo_API](https://github.com/2005-DK/Immo_API) et permet aux propriétaires et aux locataires de gérer leurs biens, leurs baux, leurs loyers et leurs demandes de maintenance.
 
-## Getting Started
+## Fonctionnalités
 
-This project is a starting point for a Flutter application.
+- Connexion par e-mail ou avec Google, stockage sécurisé du token
+- Gestion des biens et des logements, avec photos
+- Baux, paiements, quittances et dépenses ; contrats et quittances en PDF (affichage et impression)
+- Demandes de maintenance, profil utilisateur
+- Tableaux de bord avec graphiques (revenus, occupation)
+- Messagerie et notifications
 
-A few resources to get you started if this is your first Flutter project:
+## Technologies
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter / Dart
+- flutter_riverpod (gestion de l'état), go_router (navigation)
+- dio (appels API), flutter_secure_storage
+- fl_chart (graphiques), pdf et printing
+- google_sign_in, image_picker
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Lancer le projet
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Auteur
+
+Dosseh APETI – [github.com/2005-DK](https://github.com/2005-DK)
